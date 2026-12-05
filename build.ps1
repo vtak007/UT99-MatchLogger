@@ -79,17 +79,31 @@ if (Test-Path $pkg) { Remove-Item $pkg -Force }
 # also recompile and overwrite SmartSB124.u and PersistentMute.u. Step 2 deleted
 # MatchLogger.u, and plain "make" only builds packages whose .u is missing - so exactly
 # this package gets built.
+# 469 asks "will not work on UT v436 ... Are you sure you want to continue?" when the
+# package imports a 469-only property (MLFileWriter uses StatLogFile.Encoding). With no
+# stdin answer ucc treats it as No and saves nothing. The live server enforces
+# MinClientVersion=469, so answer Y. Only ONE answer is piped: a second prompt still aborts.
 Push-Location $system
-try { $log = & .\ucc.exe make 2>&1 } finally { Pop-Location }
+try { $log = 'Y' | & .\ucc.exe make 2>&1 } finally { Pop-Location }
 
 $summary  = $log | Select-String -Pattern '^(Success|Failure)' | Select-Object -Last 1
 $compiled = $log | Select-String -Pattern 'Compiling MatchLogger'
+$compat   = $log | Select-String -Pattern 'will not work on UT v\d+'
+
+# Surface any compatibility prompt that was auto-answered, so it is never accepted silently.
+foreach ($c in $compat) { Write-Host "NOTE (auto-answered Y): $($c.Line)" -ForegroundColor Yellow }
+
+function FailWithLog($msg) {
+    Write-Host "--- last 25 lines of ucc output ---" -ForegroundColor Yellow
+    $log | Select-Object -Last 25 | ForEach-Object { Write-Host "  $_" }
+    Fail $msg
+}
 
 # --- 4. Verify a real recompile happened and succeeded ---
-if (-not $compiled) { Fail "No 'Compiling ...' lines - ucc did not actually recompile (stale mirror or lock?)." }
-if (-not (Test-Path $pkg)) { Fail "Build produced no MatchLogger.u." }
+if (-not $compiled) { FailWithLog "No 'Compiling ...' lines - ucc did not actually recompile (stale mirror or lock?)." }
+if (-not (Test-Path $pkg)) { FailWithLog "Build produced no MatchLogger.u." }
 if (-not $summary -or $summary.Line -notmatch 'Success') {
-    Fail "Build did not report Success: $($summary.Line)"
+    FailWithLog "Build did not report Success: $($summary.Line)"
 }
 Write-Host $summary.Line -ForegroundColor Green
 
