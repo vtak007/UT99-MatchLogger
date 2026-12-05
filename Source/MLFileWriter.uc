@@ -1,6 +1,8 @@
 //=============================================================================
 // MLFileWriter.uc
-// Rev 6
+// Rev 7
+// Rev 7: write UTF-8 instead of the default UTF-16LE (no BOM), which browsers
+//        cannot read in a page declaring charset=UTF-8. Needs 469c or newer.
 // File writing utility for MatchLogger
 // Rev 6: restores the Rev 4 temp-file design. StatLogFile MUST DIFFER from
 //        StatLogFinal. On CloseLog() the engine finalizes by moving
@@ -42,6 +44,9 @@ function bool OpenFile(string FileName)
 
     StatLogFile  = TempFileName;
     StatLogFinal = FinalFileName;
+
+    // Must be set before OpenLog()
+    Encoding = FILE_ENCODING_UTF8;
 
     OpenLog();
     bFileOpen = True;
