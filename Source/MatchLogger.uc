@@ -3,7 +3,8 @@
 // Server-side mutator that logs match results to HTML and CSV files
 // Compatible with UT99 469e, ACE, and IG+
 // Creates detailed scoreboard logs with per-weapon frag statistics
-// Rev 13
+// Rev 14
+// Rev 14: HTML duration seconds use integer math (was "16m 50.000000s").
 // Rev 13: also capture mid-game map changes that bypass HandleEndGame (mapvote /
 //         admin switch) via a NextURL watchdog + Destroyed() fallback, and report
 //         real write success/failure instead of always logging success.
@@ -420,7 +421,8 @@ function bool ExportHTML(string FileName)
     }
 
     DurationSecs = int(Level.TimeSeconds - MatchStartTime);
-    MatchDuration = string(DurationSecs / 60) $ "m " $ string(DurationSecs % 60) $ "s";
+    // Integer remainder: UnrealScript's % is float-only and printed "50.000000s".
+    MatchDuration = string(DurationSecs / 60) $ "m " $ string(DurationSecs - (DurationSecs / 60) * 60) $ "s";
     DateStr = string(Level.Year) $ "-" $ PadNumber(Level.Month) $ "-" $ PadNumber(Level.Day);
     TimeStr = PadNumber(Level.Hour) $ ":" $ PadNumber(Level.Minute) $ ":" $ PadNumber(Level.Second);
     DateTimeLine = "        <p><strong>Date:</strong> " $ DateStr $ " " $ TimeStr $ "</p>";
