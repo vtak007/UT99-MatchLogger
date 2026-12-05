@@ -86,7 +86,8 @@ if (Test-Path $pkg) { Remove-Item $pkg -Force }
 Push-Location $system
 try { $log = 'Y' | & .\ucc.exe make 2>&1 } finally { Pop-Location }
 
-$summary  = $log | Select-String -Pattern '^(Success|Failure)' | Select-Object -Last 1
+# Not anchored to line start: after an answered prompt ucc prints the summary on the prompt's line.
+$summary  = $log | Select-String -Pattern '\b(Success|Failure) - \d+ error' | Select-Object -Last 1
 $compiled = $log | Select-String -Pattern 'Compiling MatchLogger'
 $compat   = $log | Select-String -Pattern 'will not work on UT v\d+'
 
