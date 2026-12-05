@@ -7,8 +7,6 @@
 | 1   | CSV as UTF-8 with BOM                             | Waiting on your choice                          |
 | 2   | Native `OpenLog()` failure undetectable           | Accepted                                        |
 | 3   | Duplicate `"Gibbed"` mapping (Telefrag)           | Accepted                                        |
-| 4–5 | Merge three branches, push                        | Waiting on your go-ahead                        |
-| 6   | Delete merged feature branches                    | Waiting on 4                                    |
 
 ## VERIFY
 
@@ -33,6 +31,4 @@ None.
 
 ## Git Actions Outstanding
 
-4. Merge into `main` in order: `fix/utf8-output`, `feature/scifi-theme`, `fix/duration-format`; each is stacked on the previous.
-5. Push `main` to `origin`.
-6. Delete branches `fix/utf8-output`, `feature/scifi-theme` and `fix/duration-format` after merge.
+None.
