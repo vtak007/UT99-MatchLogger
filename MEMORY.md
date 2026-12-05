@@ -20,6 +20,22 @@ UT469e, IG+, ACE v14e, Nexgen 112N, NFO managed host, FTP/WinSCP only — no SSH
   FTP login rather than the game process. Fix: duplicate an existing server-created Logs
   subfolder (e.g. `Logs/NSC`) and rename it, so it inherits the correct owner/permissions.
 
+- **`.html` showed as raw markup in browsers: UTF-16 output.** `StatLogFile` writes
+  UTF-16LE without a BOM by default, while the page declares `charset="UTF-8"`. Fix
+  (MLFileWriter Rev 7): set `Encoding = FILE_ENCODING_UTF8` before `OpenLog()` in
+  `MLFileWriter.OpenFile`. Confirmed live 2026-12-04: output is UTF-8 from the first match
+  on the Rev 7 build. Existing UTF-16 pages were converted with `tools/convert-html-utf8.ps1`.
+
+- **`ucc make` aborted with nothing saved after Rev 7.** `Encoding` is 469-only, so ucc asks
+  "will not work on UT v436 ... Are you sure you want to continue?". With no stdin it
+  aborted. `build.ps1` now pipes `Y`. Safe because the server enforces
+  `MinClientVersion=469` (server ini, `[Engine.GameEngine]`); the local client ini's value
+  is irrelevant.
+
+- **Duration showed `16m 50.000000s`.** UnrealScript's `%` operator is float-only, so
+  `int % int` returns a float. Fix (MatchLogger Rev 14): integer remainder
+  `n - (n / 60) * 60` in `ExportHTML`. Do not use `%` for integer formatting.
+
 ## RULED-OUT THEORIES (do not re-try)
 
 - **`ucc make -All` in the build script** — WRONG. `-All` forces a rebuild of every
@@ -56,6 +72,13 @@ UT469e, IG+, ACE v14e, Nexgen 112N, NFO managed host, FTP/WinSCP only — no SSH
   Never edit the mirror directly — the next build overwrites it.
 - Deploy the freshly built `C:\UnrealTournament\System\MatchLogger.u` to the server —
   NOT the stale copy in the Dropbox project folder.
+- After a deploy, restart the server and judge the build only on a match that ended after the
+  restart (the first `Log file open` time in `server.log`). On 2026-12-04, three old-theme
+  pages turned out to predate the restart, not to come from the new build.
+- The HTML theme CSS lives in `ExportHTML` and is duplicated in `tools/starship.css` (used
+  by `tools/restyle-html.ps1`). Change both together.
+- Match pages are archived by hand in `D:\Dropbox\Gaming\UTLogs\MatchResults\HTML` and
+  `\CSV`. All archived pages are UTF-8 with the Starship theme.
 - `MatchLogger.ini` is untracked (global `*.ini` rule). The live VPS config uses
   `LogPath=../Logs/MatchResults/` (**with** trailing slash, relative to `System`) and
   `LogMode=2` (HumansOnly).
@@ -69,6 +92,16 @@ UT469e, IG+, ACE v14e, Nexgen 112N, NFO managed host, FTP/WinSCP only — no SSH
   engine `Warning: Error moving file` line, so watch for that in server.log.
 
 ## CHANGE LOG
+
+- 2026-12-05 — Live-tested and approved: Starship theme (first completed match after the
+  23:06 restart) and Rev 14 duration (whole seconds). Docs updated; `Workspace Map.md` and
+  `open-items.md` added.
+- 2026-12-04 — MatchLogger Rev 14 (`fix/duration-format`): integer seconds in the HTML
+  duration (`%` is float-only).
+- 2026-12-04 — Starship console theme in `ExportHTML` (CSS only) plus `tools/starship.css`
+  and `tools/restyle-html.ps1` (`feature/scifi-theme`). All archived pages restyled.
+- 2026-12-04 — MLFileWriter Rev 7: UTF-8 output (`fix/utf8-output`); `build.ps1` answers
+  ucc's v436 prompt and shows ucc output on failure; `tools/convert-html-utf8.ps1` added.
 
 - 2026-10-31 — Docs: the `-All` warning in `MEMORY.md` and `README.md` named only
   `SmartSB124.u` and `PersistentMute.u` as the collateral packages. `DynamicBotBalancer`

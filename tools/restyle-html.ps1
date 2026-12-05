@@ -1,7 +1,7 @@
 # restyle-html.ps1 - Apply the current MatchLogger theme to existing match .html files.
 #
 # Replaces the contents of each file's <style> block with tools/starship.css (the same CSS
-# that MatchLogger.uc's WriteHTMLHeader writes). Markup is untouched. Writes copies to -Dst;
+# that MatchLogger.uc's ExportHTML writes). Markup is untouched. Writes copies to -Dst;
 # originals are left alone. UTF-16LE inputs (pre-Rev 7) are converted to UTF-8 on the way.
 # Files without a <style> block are copied unchanged and listed. Safe to re-run.
 #

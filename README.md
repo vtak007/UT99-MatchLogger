@@ -4,11 +4,12 @@ Server-side mutator that automatically logs match results at the end of each gam
 natural end-of-game and matches ended early by a MapVote or admin map switch. It captures
 the full scoreboard including per-weapon frag statistics.
 
-Compatible with UT99 469e (OldUnreal), ACE, and InstaGib Plus (IG+).
+Compatible with UT99 469e (OldUnreal), ACE, and InstaGib Plus (IG+). Requires a 469 server:
+the package will not load on v436.
 
 **Output formats**
 
-- **HTML** — styled scoreboard viewable in any web browser
+- **HTML** — UTF-8 scoreboard in a dark "Starship console" theme, viewable in any web browser
 - **CSV** — spreadsheet-compatible data for analysis
 
 ## Features
@@ -41,6 +42,10 @@ throwaway local test builds only.
 Requires `EditPackages=MatchLogger` under `[Editor.EditorEngine]` in
 `C:\UnrealTournament\System\UnrealTournament.ini` — the script checks this and aborts if
 it's missing.
+
+`ucc make` asks whether to continue because the package uses a 469-only property
+(`StatLogFile.Encoding`) and "will not work on UT v436". The script answers `Y` and prints
+the prompt as a NOTE. That is safe for this server, which requires 469 clients.
 
 > [!WARNING]
 > The script runs plain `ucc make`, **not** `ucc make -All`. `-All` forces a rebuild of every
@@ -102,6 +107,23 @@ bIncludeBots=False              ; Include bots in logs
 LogMode=2                       ; 0 = HumansAndBots, 1 = BotsOnly, 2 = HumansOnly
 ```
 
+## Tools for existing match files
+
+PowerShell helpers in `tools/` for `.html` files already copied off the server. Both write
+copies to a new folder and leave the originals alone.
+
+```powershell
+pwsh ./tools/restyle-html.ps1 -Src <html folder> -Dst <new folder> [-Limit N]
+pwsh ./tools/convert-html-utf8.ps1 -Src <html folder> -Dst <new folder> [-Limit N]
+```
+
+- `restyle-html.ps1` replaces each page's `<style>` block with `tools/starship.css` (the CSS
+  the mutator writes), so older pages match the current theme. It also converts UTF-16 pages.
+- `convert-html-utf8.ps1` converts pre-v1.2 pages (UTF-16, which browsers show as raw
+  markup) to UTF-8 without restyling them.
+
+`tools/starship.css` must stay identical to the CSS in `ExportHTML` (`Source/MatchLogger.uc`).
+
 ## Output files
 
 Files are named `MapName_YYYY-MM-DD_HH-MM-SS.html` / `.csv`.
@@ -151,6 +173,17 @@ Tested with UT99 469e (OldUnreal), ACE (Anti-Cheat Engine), InstaGib Plus (IG+),
 Nexgen, and most standard game types (DM, TDM, CTF, DOM, AS, LMS).
 
 ## Changelog
+
+**v1.2** — 2026-12-04 — UTF-8 output, Starship theme, duration fix
+
+- Fixed: `.html` files were written as UTF-16 (no BOM) while declaring UTF-8, so browsers
+  showed raw markup. Output is now UTF-8 (MLFileWriter Rev 7).
+- Changed: HTML pages use a dark "Starship console" theme (navy and amber). Markup is unchanged.
+- Fixed: HTML match duration showed `16m 50.000000s`; it now shows whole seconds (MatchLogger Rev 14).
+- Added: `tools/restyle-html.ps1`, `tools/convert-html-utf8.ps1` and `tools/starship.css`
+  for already-written pages.
+- Build: `build.ps1` answers ucc's v436-compatibility prompt and shows ucc output on failure.
+- Requires a 469 server.
 
 **v1.1** — 2026-08-15 — Reliability + map-change capture
 
