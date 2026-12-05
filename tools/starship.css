@@ -1,0 +1,19 @@
+        body { font-family: Consolas, 'Courier New', monospace; background: #0b1020 radial-gradient(ellipse at top, #1b2a4a 0%, #0b1020 70%) fixed; color: #e6e9f2; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #ffb000; text-align: center; letter-spacing: 4px; text-shadow: 0 0 10px rgba(255,176,0,0.55); }
+        .match-info { background: #121a33; padding: 15px; border: 1px solid rgba(255,176,0,0.25); border-left: 4px solid #ffb000; border-radius: 4px; margin-bottom: 20px; }
+        .match-info p { margin: 5px 0; }
+        .match-info strong { color: #4fc3f7; }
+        table { width: 100%; border-collapse: collapse; background: #0e1529; border: 1px solid rgba(255,176,0,0.2); }
+        th { background: #1b2a4a; color: #ffb000; padding: 12px; text-align: left; letter-spacing: 2px; border-bottom: 2px solid #ffb000; }
+        td { padding: 10px; border-bottom: 1px solid rgba(79,195,247,0.12); }
+        tr:nth-child(even) { background: #111a31; }
+        tr:hover { background: #22335a; }
+        .rank-1 { color: #ffd700; font-weight: bold; text-shadow: 0 0 6px rgba(255,215,0,0.5); }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+        .bot { color: #6b7a99; font-style: italic; }
+        .weapon-stats { font-size: 0.85em; color: #9fb3d1; }
+        .section { margin-top: 30px; }
+        .section h2 { color: #ffb000; letter-spacing: 3px; border-bottom: 1px solid rgba(255,176,0,0.45); padding-bottom: 10px; }
+        .container > p:last-child { color: #4a5a7a !important; letter-spacing: 2px; }
